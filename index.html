@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بصمة</title>
+<style>
+/* ===== التصميم العام ===== */
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(135deg, #ff914d, #9c27b0);
+  font-family: "Cairo", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.app-container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(15px);
+  border-radius: 25px;
+  padding: 30px 25px;
+  width: 90%;
+  max-width: 380px;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  position: relative;
+}
+
+/* ===== رأس التطبيق ===== */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.logo {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(45deg, #ffb84d, #fff); 
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.header h2 {
+  margin:0;
+  font-size: 22px;
+}
+
+/* ===== مدخلات النص والأزرار ===== */
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+input {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  outline: none;
+}
+
+input::placeholder {
+  color: rgba(255,255,255,0.7);
+}
+
+button {
+  background: #ffb84d;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+button:hover {
+  background: #ff9800;
+  transform: scale(1.05);
+}
+
+/* ===== قائمة التكرارات المخصصة ===== */
+.dropdown-container {
+  position: relative;
+  margin: 10px 0;
+  text-align: right;
+}
+
+.dropdown-selected {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.dropdown-options {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  left: 0;
+  background: rgba(255,255,255,0.95);
+  color: #000;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+  display: none;
+  z-index: 10;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.dropdown-options div {
+  padding: 10px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.dropdown-options div:last-child { border-bottom: none; }
+
+.dropdown-options div:hover {
+  background: #ffb84d;
+  color: #000;
+}
+
+/* ===== قائمة التذكيرات ===== */
+ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 15px;
+  text-align: right;
+}
+
+li {
+  position: relative;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 12px 0;
+  padding: 18px 16px 55px;
+  border-radius: 15px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.open-dropdown { 
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 65%;
+  background: #9c27b0;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.open-dropdown:hover {
+  background: #7b1fa2;
+  transform: scale(1.05);
+}
+
+/* ===== زر الحذف ===== */
+.delete-btn {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: 24%;
+  background: #e53935;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.delete-btn:hover {
+  background: #c62828;
+  transform: scale(1.05);
+}
+
+/* ===== نافذة التأكيد ===== */
+.modal {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 20;
+}
+
+.modal-content {
+  background: #fff;
+  color: #000;
+  border-radius: 20px;
+  padding: 22px;
+  width: 300px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  font-size: 16px;
+}
+
+.modal-buttons {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 18px;
+}
+
+.modal-buttons button {
+  width: 48%;
+  padding: 10px 0;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+.modal-buttons .cancel {
+  background: #9c27b0;
+  color: #fff;
+}
+
+/* ===== شاشة التنبيه ===== */
+.alert-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 26px;
+  z-index: 10;
+  animation: fadeFlash 1.2s ease-in-out;
+  text-shadow: 0 0 15px #ffd166;
+}
+
+/* ===== نافذة الإشعارات القادمة ===== */
+.notification-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 25px 20px;
+  width: 90%;
+  max-width: 350px;
+  z-index: 30;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  display: none;
+  flex-direction: column;
+}
+
+.notification-header {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #9c27b0;
+}
+
+.notification-dates {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.notification-dates div {
+  background: #ffb84d;
+  color: #000;
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin: 6px 0;
+  font-size: 16px;
+  text-align: center;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+.notification-footer {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 15px;
+}
+
+.notification-close {
+  background: #e53935;
+  color: #fff;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.notification-close:hover {
+  background: #c62828;
+  transform: scale(1.05);
+}
+
+@keyframes fadeFlash {
+  0%, 100% { background: rgba(0,0,0,0.85); }
+  50% { background: rgba(255,255,255,0.1); }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="logo"></div>
+    <h2>بصمة</h2>
+  </div>
+
+  <input type="text" id="reminderText" placeholder="أدخل التذكير">
+  <input type="datetime-local" id="reminderTime">
+
+  <div class="dropdown-container">
+    <div class="dropdown-selected" id="dropdownSelected">اختيار التكرار</div>
+    <div class="dropdown-options" id="dropdownOptions">
+      <div data-value="none">بدون تكرار</div>
+      <div data-value="hourly">ساعة</div>
+      <div data-value="daily">يومي</div>
+      <div data-value="weekly">أسبوعي</div>
+      <div data-value="2weeks">كل أسبوعين</div>
+      <div data-value="3weeks">كل ثلاثة أسابيع</div>
+      <div data-value="4weeks">كل أربعة أسابيع</div>
+      <div data-value="monthly">شهري</div>
+      <div data-value="yearly">سنوي</div>
+    </div>
+  </div>
+
+  <button id="addReminder">إضافة تذكير</button>
+  <ul id="reminderList"></ul>
+</div>
+
+<div class="modal" id="confirmModal">
+  <div class="modal-content">
+    <p>هل أنت متأكد من حذف التذكير؟</p>
+    <div class="modal-buttons">
+      <button class="cancel" id="cancelDelete">إلغاء</button>
+      <button id="confirmDelete">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div class="alert-screen" id="alertScreen">⏰ تنبيه!</div>
+
+<div class="notification-modal" id="notificationModal">
+  <div class="notification-header">التواريخ القادمة</div>
+  <div class="notification-dates" id="notificationDates"></div>
+  <div class="notification-footer">
+    <button class="notification-close" id="modalFooterClose">إغلاق</button>
+  </div>
+</div>
+
+<script>
+const addBtn = document.getElementById('addReminder');
+const list = document.getElementById('reminderList');
+const reminderText = document.getElementById('reminderText');
+const reminderTime = document.getElementById('reminderTime');
+const dropdownSelected = document.getElementById('dropdownSelected');
+const dropdownOptions = document.getElementById('dropdownOptions');
+const modal = document.getElementById('confirmModal');
+const confirmDeleteBtn = document.getElementById('confirmDelete');
+const cancelDeleteBtn = document.getElementById('cancelDelete');
+const notificationModal = document.getElementById('notificationModal');
+const notificationDates = document.getElementById('notificationDates');
+const modalFooterClose = document.getElementById('modalFooterClose');
+
+let selectedRepeat = 'none';
+let reminders = [];
+let deleteIndex = null;
+
+// 🔊 تشغيل صوت تنبيه
+function playBeep() {
+  const beep = new Audio('https://www.soundjay.com/button/beep-07.mp3');
+  beep.volume = 1.0;
+  beep.currentTime = 0;
+  beep.play().catch(err => console.log("⚠️ لم يتم تشغيل الصوت:", err));
+}
+
+// ✅ السماح بتشغيل الصوت عند أول تفاعل من المستخدم
+document.addEventListener('click', () => {
+  const unlock = new Audio('https://www.soundjay.com/button/beep-07.mp3');
+  unlock.play().catch(() => {});
+}, { once: true });
+
+dropdownSelected.onclick = () => {
+  dropdownOptions.style.display = dropdownOptions.style.display === 'flex' ? 'none' : 'flex';
+  dropdownOptions.style.flexDirection = 'column';
+};
+
+dropdownOptions.querySelectorAll('div').forEach(opt=>{
+  opt.onclick = () => {
+    selectedRepeat = opt.dataset.value;
+    dropdownSelected.textContent = opt.textContent;
+    dropdownOptions.style.display = 'none';
+  };
+});
+
+modalFooterClose.addEventListener('click', ()=> notificationModal.style.display = 'none');
+
+if(localStorage.getItem('reminders')){
+  reminders = JSON.parse(localStorage.getItem('reminders'));
+  renderReminders();
+}
+
+function saveReminders() { localStorage.setItem('reminders', JSON.stringify(reminders)); }
+
+function getNextDates(time, repeat){
+  let dates = [];
+  let base = new Date(time);
+  for(let i=0;i<50;i++){
+    dates.push(new Date(base));
+    switch(repeat){
+      case 'hourly': base.setHours(base.getHours()+1); break;
+      case 'daily': base.setDate(base.getDate()+1); break;
+      case 'weekly': base.setDate(base.getDate()+7); break;
+      case '2weeks': base.setDate(base.getDate()+14); break;
+      case '3weeks': base.setDate(base.getDate()+21); break;
+      case '4weeks': base.setDate(base.getDate()+28); break;
+      case 'monthly': base.setMonth(base.getMonth()+1); break;
+      case 'yearly': base.setFullYear(base.getFullYear()+1); break;
+      default: i=50;
+    }
+  }
+  return dates;
+}
+
+function openNotificationModal(dates){
+  notificationDates.innerHTML = '';
+  dates.slice(0, 12).forEach(d=>{
+    const div = document.createElement('div');
+    div.textContent = new Date(d).toLocaleString();
+    notificationDates.appendChild(div);
+  });
+  notificationModal.style.display = 'flex';
+}
+
+function renderReminders(){
+  list.innerHTML='';
+  reminders.forEach((r,i)=>{
+    const li=document.createElement('li');
+    li.textContent=`${r.text} - ${new Date(r.time).toLocaleString()} (${r.repeat !== 'none' ? dropdownOptions.querySelector(`[data-value="${r.repeat}"]`).textContent : 'مرة واحدة'})`;
+    
+    if(r.repeat && r.repeat!=='none'){
+      const nextDates=getNextDates(r.time,r.repeat);
+      const openBtn=document.createElement('button');
+      openBtn.textContent='عرض التواريخ القادمة';
+      openBtn.className='open-dropdown';
+      openBtn.onclick=()=>openNotificationModal(nextDates.filter(d => new Date(d).getTime() > Date.now()));
+      li.appendChild(openBtn);
+    }
+    
+    const delBtn=document.createElement('button');
+    delBtn.textContent='حذف';
+    delBtn.className='delete-btn';
+    delBtn.onclick=()=>{ deleteIndex=i; modal.style.display='flex'; };
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+
+addBtn.onclick=()=>{
+  if(!reminderText.value || !reminderTime.value) return;
+
+  const r={
+    text: reminderText.value,
+    time:new Date(reminderTime.value).getTime(),
+    repeat:selectedRepeat,
+    triggered:false
+  };
+  reminders.push(r);
+  saveReminders();
+  renderReminders();
+  reminderText.value=''; reminderTime.value='';
+  playBeep();
+};
+
+cancelDeleteBtn.onclick=()=> modal.style.display='none';
+confirmDeleteBtn.onclick=()=>{
+  if(deleteIndex!==null){
+    reminders.splice(deleteIndex,1);
+    saveReminders();
+    renderReminders();
+    deleteIndex=null;
+    modal.style.display='none';
+  }
+};
+
+// 🔁 نظام التنبيه
+setInterval(() => {
+  const now = Date.now();
+  let shouldSave = false;
+
+  reminders.forEach(r => {
+    if (!r.triggered && r.time <= now) {
+      const alertScreen = document.getElementById('alertScreen');
+      alertScreen.style.display = 'flex';
+      setTimeout(() => alertScreen.style.display = 'none', 3000);
+      playBeep();
+
+      if (r.repeat && r.repeat !== 'none') {
+        const nextDates = getNextDates(r.time, r.repeat).map(d => new Date(d).getTime());
+        const nextFutureDate = nextDates.find(d => d > now);
+        if (nextFutureDate) {
+          r.time = nextFutureDate;
+          r.triggered = false;
+          shouldSave = true;
+        } else {
+          r.triggered = true;
+          shouldSave = true;
+        }
+      } else {
+        r.triggered = true;
+        shouldSave = true;
+      }
+    }
+  });
+
+  if (shouldSave) {
+    saveReminders();
+    renderReminders();
+  }
+}, 1000);
+</script>
+</body>
+</html>
